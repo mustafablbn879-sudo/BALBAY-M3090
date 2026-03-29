@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Uzay Çöpü Temizleme | TUA AstroHackathon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            color: #f0f0f0;
+            background-color: #03050b;
+            line-height: 1.5;
+        }
+
+        .space-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.pexels.com/photos/998641/pexels-photo-998641.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&dpr=2') center/cover no-repeat;
+            background-attachment: fixed;
+            z-index: -2;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(1.5px);
+            z-index: -1;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: twinkle 3s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 30px 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin: 30px 0 20px 0;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffffff, #7aa9ff, #3c6eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(60,110,255,0.3);
+        }
+        @media (max-width: 650px) {
+            .main-title { font-size: 1.6rem; }
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 12px 25px;
+            margin: 20px 0 40px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .nav-menu a {
+            color: #f2f2f2;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .nav-menu a:hover {
+            background: rgba(60, 110, 255, 0.7);
+            transform: scale(1.02);
+        }
+        .nav-menu a.active {
+            background: #2c5eff;
+            box-shadow: 0 0 8px #2c5eff;
+        }
+
+        .hero-card {
+            background: rgba(10, 15, 30, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 40px 35px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+            margin-top: 20px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            border-left: 6px solid #3c6eff;
+            padding-left: 20px;
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+
+        .subsection-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #bbd9ff;
+            margin: 30px 0 20px 0;
+            border-bottom: 2px solid rgba(60,110,255,0.5);
+            padding-bottom: 8px;
+        }
+
+        .subsubsection-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #8aadff;
+            margin: 20px 0 15px 0;
+        }
+
+        .feature-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin: 25px 0;
+        }
+        .feature-card {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(0,0,0,0.55);
+            border-radius: 28px;
+            padding: 22px;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: transform 0.2s;
+        }
+        .feature-card:hover { transform: translateY(-5px); background: rgba(30,40,80,0.7);}
+        .feature-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+        .feature-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 10px; color: #bbd9ff;}
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .spec-table th, .spec-table td {
+            padding: 12px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .spec-table th {
+            background: rgba(60,110,255,0.3);
+            font-weight: 700;
+            width: 30%;
+        }
+        .spec-table tr:last-child td, .spec-table tr:last-child th {
+            border-bottom: none;
+        }
+
+        .operation-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        .step {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(60,110,255,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border-left: 4px solid #3c6eff;
+        }
+        .step-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3c6eff;
+        }
+
+        .about-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 32px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .school-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        .about-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .grade-badge {
+            display: inline-block;
+            background: #3c6eff;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 15px 20px 50px; }
+            .nav-menu { gap: 8px; padding: 10px 15px;}
+            .nav-menu a { font-size: 0.85rem; padding: 6px 12px;}
+            .hero-card { padding: 25px 20px;}
+            .section-title { font-size: 1.6rem;}
+            .subsection-title { font-size: 1.3rem;}
+            .about-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="space-bg"></div>
+<div class="overlay"></div>
+<div class="stars" id="stars-container"></div>
+
+<div class="container">
+    <div class="main-title">
+        🛸 TUA ASTROHACKATHON PROJESİ 🛸
+    </div>
+
+    <div class="nav-menu">
+        <a class="nav-btn active" data-page="home">🏠 Ana Sayfa</a>
+        <a class="nav-btn" data-page="topic">📡 Proje Konusu</a>
+        <a class="nav-btn" data-page="project">🚀 Projemiz</a>
+        <a class="nav-btn" data-page="about">👥 Hakkımızda</a>
+        <a class="nav-btn" data-page="code" id="codeBtn">💻 BALBAY-M3090 Kodu</a>
+    </div>
+
+    <div id="contentArea">
+        <!-- İçerik JavaScript ile doldurulacak -->
+    </div>
+    <div class="footer-note">
+        TUA AstroHackathon 2026 | Uzay Çöpleriyle Mücadele | 9. Sınıf Ekibi - Bursa Anadolu Lisesi
+    </div>
+</div>
+
+<script>
+    // === GÜNCELLENEN LİNK ===
+    const CODE_LINK = "https://studio.code.org/projects/pythonlab/188be026-d93a-4576-8f3c-2f5f7c91be41/edit";
+
+    // ============ ANA SAYFA İÇERİĞİ ============
+    const homeContent = `
+        <div class="hero-card">
+            <div class="section-title">✨ Projemiz: Uzay Çöplerine Yapay Zekâlı Müdahale</div>
+            <p style="font-size:1.1rem; margin-bottom:25px;"><strong>Türk uydularının yörüngesindeki çöpleri tespit eden ve olası çarpışma rotalarını hesaplayan makine öğrenmesi modeli.</strong> Ekibimiz, yer tabanlı radar sistemi kurarak gerçek zamanlı veri topluyor. Yapay zekâ, çöpün yörüngesini hesaplıyor ve özel <strong>"BALBAY-M3090"</strong> ile uzay çöpünü yakalayıp kontrollü şekilde atmosfere yönlendiriyor. 🌍♻️</p>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">📡</span>
+                    <div class="feature-title">Yer Tabanlı Radar</div>
+                    <div>Yapay uydumuza yaklaşan çöpleri yüksek hassasiyetle tespit eder. Verileri anlık olarak işleme alır.</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🧠</span>
+                    <div class="feature-title">Yapay Zeka Modeli</div>
+                    <div>Çöpün yörünge ve çarpışma rotasını hesaplar, BALBAY-M3090'a en uygun yakalama komutlarını gönderir.</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🪤</span>
+                    <div class="feature-title">BALBAY-M3090</div>
+                    <div>Hibrit ağ sistemiyle uzay çöpünü yakalar, güvenli bölgeye taşır ve atmosfere yönlendirir.</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🔥</span>
+                    <div class="feature-title">Atmosfere Gönderme</div>
+                    <div>Yakalanan çöp, atmosferde yanarak imha edilir. Uzay trafiği temizlenir.</div>
+                </div>
+            </div>
+            <div style="margin-top: 35px; padding: 15px; background: rgba(0,0,0,0.4); border-radius: 32px; text-align:center;">
+                🌌 <strong>Hedefimiz:</strong> Türkiye'nin uzaydaki varlığını korumak ve sürdürülebilir bir yörünge ekosistemi oluşturmak.
+            </div>
+        </div>
+    `;
+
+    // ============ PROJE KONUSU İÇERİĞİ ============
+    const topicContent = `
+        <div class="hero-card">
+            <div class="section-title">📡 Proje Konusu</div>
+            <p style="font-size:1.2rem; margin-bottom:20px; font-weight:500;"><strong>Türk uydularının yörüngesindeki çöpleri tespit eden ve olası çarpışma rotalarını hesaplayan makine öğrenmesi modeli geliştirin.</strong></p>
+            
+            <div class="subsection-title">🎯 Yarışmanın Amacı</div>
+            <p>TUA AstroHackathon 2026 kapsamında katılımcılardan, Türkiye'nin uzaydaki varlığını tehdit eden uzay çöplerine karşı yapay zeka tabanlı çözümler üretmeleri beklenmektedir. Bu zorluk, hem çevresel sürdürülebilirlik hem de milli güvenlik açısından kritik öneme sahiptir.</p>
+            
+            <div class="subsection-title">⚠️ Uzay Çöpü Sorunu</div>
+            <p>Dünya yörüngesinde 100 milyondan fazla 1 cm'den büyük uzay çöpü bulunmaktadır. Bu çöpler saatte 28.000 km hızla hareket ederek aktif uydulara ve uzay istasyonlarına ciddi tehdit oluşturmaktadır. Türk uyduları da (TÜRKSAT, GÖKTÜRK, İMECE vb.) bu tehdit altındadır.</p>
+            
+            <div class="feature-grid" style="margin-top:25px;">
+                <div class="feature-card">
+                    <span class="feature-icon">🎯</span>
+                    <div class="feature-title">Gereksinim 1</div>
+                    <div>Yörüngedeki çöpleri yüksek doğrulukla tespit edebilme</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <div class="feature-title">Gereksinim 2</div>
+                    <div>Çarpışma rotalarını hesaplayan ML modeli geliştirme</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">⚡</span>
+                    <div class="feature-title">Gereksinim 3</div>
+                    <div>Gerçek zamanlı veri işleme ve karar verme</div>
+                </div>
+            </div>
+            
+            <div class="subsection-title">💡 Ekibimizin Yaklaşımı</div>
+            <p>Biz bu problemi çözmek için <strong>üç aşamalı bir sistem</strong> geliştirdik:</p>
+            <ol style="margin: 15px 0 15px 30px; line-height:1.8;">
+                <li><strong>Tespit:</strong> Yer tabanlı radar ile uzay çöpünün konumu ve hızı belirleniyor.</li>
+                <li><strong>Hesaplama:</strong> Makine öğrenmesi modeli, çarpışma olasılığını ve rotasını hesaplıyor.</li>
+                <li><strong>Müdahale:</strong> BALBAY-M3090 aracıyla çöp yakalanıp atmosfere yönlendiriliyor.</li>
+            </ol>
+            
+            <div style="margin-top: 25px; padding: 20px; background: rgba(60,110,255,0.15); border-radius: 28px; text-align:center;">
+                🚀 <strong>Teknoloji Hazırlık Seviyesi (THS):</strong> 5-6 | Prototip aşamasında, uzayda test edilmeye hazır
+            </div>
+        </div>
+    `;
+
+    // ============ PROJEMİZ İÇERİĞİ (BALBAY-M3090) ============
+    const projectContent = `
+        <div class="hero-card">
+            <div class="section-title">🚀 BALBAY-M3090: Akıllı Uzay Çöpü Avcısı</div>
+            <p>Projemizin konusu olan Türk uydularının yörüngesine giren çöpleri tespit eden ve çarpışma rotalarını hesaplayan makine öğrenmesi modeli geliştirmemizdi. Biz bunun için yer tabanlı radarları tercih ettik. Bu radar uzay çöpünü tespit ediyor ve verileri çöpü yakalayacak olan <strong>BALBAY-M3090</strong>'a gönderiyor. Bu makine file sistemiyle çöpü yakalayıp Dünya'ya gönderiyor ve yok ediyor.</p>
+            
+            <div class="subsection-title">🛠️ BALBAY-M3090 Teknik Özellikler</div>
+            
+            <div class="subsubsection-title">1. İskelet Yapısı (Gövde & Radyasyon Kalkanı)</div>
+            <p>İskeleti hem hafiflik hem de ekstrem radyasyon/ısı koruması için <strong>"sandviç panel" teknolojisi</strong>yle üretildi.</p>
+            <ul style="margin: 15px 0 15px 30px; line-height:1.6;">
+                <li><strong>Dış Katman (Metal Kaplama):</strong> 1-10 µm kalınlığında Alüminyum veya Altın kaplama. Güneş radyasyonunu yansıtır ve vakum ortamında metalin bozulmasını engeller.</li>
+                <li><strong>Yapısal Katman (CFRP):</strong> Epoksiyle fırınlanmış Karbon Fiber. Çelikten 5 kat hafif, 10 kat daha dayanıklıdır.</li>
+                <li><strong>Çekirdek Dolgu (HDPE):</strong> Yüksek Yoğunluklu Polietilen. Uzaydaki nötron radyasyonunu emmekte kurşundan bile daha etkilidir ve darbe sönümleyici görev görür.</li>
+            </ul>
+            
+            <div class="subsubsection-title">2. İtki ve Manevra Sistemi (Kalbi ve Damarları)</div>
+            <p>Hibrit bir sistem kullanıyoruz. Azot tankı gibi ölü ağırlıkları attık, her şeyi tek bir yakıtla (Ksenon) çözüyoruz.</p>
+            <ul style="margin: 15px 0 15px 30px; line-height:1.6;">
+                <li><strong>Ana Tank:</strong> 35 kg kapasiteli, kompozit sarımlı Titanyum Ksenon tankı.</li>
+                <li><strong>Ksenon İyon Motoru (Verimlilik):</strong> Ksenon gazını iyonlaştırarak saniyede 40 km hızla dışarı atar. Çok az yakıtla uydunun yörüngesini değiştirir (8-10 yıl ömür sağlar).</li>
+                <li><strong>Ksenon Resistojet (Hız):</strong> Ksenon gazını elektrikli ısıtıcılarla (rezistans) aniden ısıtıp genleştirerek püskürtür. Bu, ağ fırlatmak ve ani manevralar yapmak için gereken yüksek itkiyi sağlar.</li>
+                <li><strong>Reaksiyon Tekerlekleri:</strong> Elektrikle dönen 4 adet ağır disk. Uydunun kendi etrafında yakıt harcamadan dönmesini ve çöpe odaklanmasını sağlar.</li>
+            </ul>
+            
+            <div class="subsubsection-title">3. Akıllı Yakalama Sistemi: "Hibrit Ağ"</div>
+            <p><strong>Projemizin en devrimsel parçası!</strong></p>
+            <ul style="margin: 15px 0 15px 30px; line-height:1.6;">
+                <li><strong>Malzeme:</strong> Kevlar 49 (Kurşun geçirmez yelek malzemesi) içine dokunmuş Nitinol (Nikel-Titanyum) teller.</li>
+                <li><strong>Şekil Hafızası:</strong> Nitinol teller, elektrik verildiğinde 60°C'ye ısınarak "açık şemsiye" formuna geri döner.</li>
+                <li><strong>Revolver (Döner) Şarjör:</strong> 5 adet bu hibrit ağdan barındıran döner hazne.</li>
+                <li><strong>Geri Kazanım Vinci:</strong> Ağı çöpü bıraktıktan sonra uydunun içine çeken mikro-motorlu makara sistemi.</li>
+            </ul>
+            
+            <div class="subsubsection-title">4. Gözler ve Beyin (Avcı Sensörleri)</div>
+            <ul style="margin: 15px 0 15px 30px; line-height:1.6;">
+                <li><strong>Stereo Kameralar:</strong> İki adet yüksek çözünürlüklü kamera ile derinlik algısı (3D görüş) oluşturur. Lidar kadar etkili ama çok daha ucuzdur.</li>
+                <li><strong>Polarize Filtreler:</strong> Çöpün metalik yüzeylerinden gelen güneş parlamalarını (glint) engelleyerek net görüntü sağlar.</li>
+                <li><strong>Radyasyon Zırhlı İşlemci:</strong> Uzay ışınlarından etkilenmeyen, otonom yakalama kararlarını veren yapay zeka birimi.</li>
+            </ul>
+            
+            <div class="subsection-title">🔄 Çalışma Sistemi (Operasyon Döngüsü)</div>
+            <div class="operation-steps">
+                <div class="step"><div class="step-number">1</div>Tespit ve Yaklaşma<br><small>Stereo kameralar hedefi bulur. Reaksiyon tekerlekleri uydunun burnunu hedefe çevirir.</small></div>
+                <div class="step"><div class="step-number">2</div>Stabilizasyon<br><small>Çöp takla atıyorsa, Ksenon Resistojet motoruyla üzerine gaz püskürtülerek çöp yavaşlatılır.</small></div>
+                <div class="step"><div class="step-number">3</div>Ağ Fırlatma<br><small>Isıtılmış Ksenon basıncıyla Hibrit Ağ fırlatılır. Kevlar çöpü paketler.</small></div>
+                <div class="step"><div class="step-number">4</div>İmha Rotası<br><small>Uydu yelkenini açar ve çöpü 160 km irtifaya kadar çeker.</small></div>
+                <div class="step"><div class="step-number">5</div>Geri Dönüşüm<br><small>Ağa elektrik verilir, Nitinol teller düzleşir ve ağ çöpü bırakır. Vinç ağı içeri çeker.</small></div>
+            </div>
+            
+            <div class="subsection-title">📊 Projenin Özeti (Mühendislik Karnesi)</div>
+            <table class="spec-table">
+                <tr><th>Özellik</th><th>Detay</th></tr>
+                <tr><td>Toplam Ağırlık</td><td>~170 kg (SmallSat Sınıfı)</td></tr>
+                <tr><td>Yakıt Tipi</td><td>Saf Ksenon (Çift Modlu)</td></tr>
+                <tr><td>Kapasite</td><td>5 Yeniden Kullanılabilir Ağ (Sonsuz Döngü)</td></tr>
+                <tr><td>Maliyet</td><td>~1.5 Milyon USD</td></tr>
+                <tr><td>Hedef</td><td>Sıfır Atıkla Uzay Temizliği</td></tr>
+            </table>
+            
+            <div style="margin-top: 25px; padding: 20px; background: rgba(60,110,255,0.15); border-radius: 28px; text-align:center;">
+                🎯 <strong>Misyon:</strong> Sıfır Atıkla Uzay Temizliği | Tek Yakıt, Sonsuz Döngü, Akıllı Avlanma
+            </div>
+        </div>
+    `;
+
+    // ============ HAKKIMIZDA İÇERİĞİ (PDF'teki yazı) ============
+    const aboutContent = `
+        <div class="hero-card">
+            <div class="section-title">👥 Hakkımızda</div>
+            <div class="about-card">
+                <div class="school-icon">🏫</div>
+                <div class="about-text">
+                    <strong>Biz 9.sınıfız ve Bursa Anadolu Lisesinde okuyoruz.</strong><br><br>
+                    TUA ASTROHACKATHON yarışmasına katıldık bu sayede bu projeyi yapma fırsatı bulduk.
+                </div>
+                <div class="grade-badge">
+                    🚀 9. Sınıf | Bursa Anadolu Lisesi
+                </div>
+            </div>
+            <div style="margin-top: 25px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 24px; text-align:center; font-size:0.9rem;">
+                📅 TUA AstroHackathon 2026 | Geleceğin Uzay Mühendisleri
+            </div>
+        </div>
+    `;
+
+    // Sayfa içerikleri sözlüğü
+    const pages = {
+        home: homeContent,
+        topic: topicContent,
+        project: projectContent,
+        about: aboutContent
+    };
+
+    let currentPage = "home";
+
+    function renderPage(pageName) {
+        const contentArea = document.getElementById("contentArea");
+        if (pages[pageName]) {
+            contentArea.innerHTML = pages[pageName];
+            currentPage = pageName;
+            updateActiveButton(pageName);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function updateActiveButton(activePage) {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.classList.remove("active");
+            if (btn.getAttribute("data-page") === activePage) {
+                btn.classList.add("active");
+            }
+        });
+    }
+
+    // Event listenerlar
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const page = btn.getAttribute("data-page");
+            
+            // Eğer "code" sayfası ise dış linke yönlendir
+            if (page === "code") {
+                window.open(CODE_LINK, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            
+            renderPage(page);
+        });
+    });
+
+    // Yıldız efekti
+    function rastgeleYildizOlustur() {
+        const starsContainer = document.getElementById('stars-container');
+        const starCount = 200;
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 3 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.animationDelay = `${Math.random() * 3}s`;
+            star.style.animationDuration = `${Math.random() * 2 + 1.5}s`;
+            starsContainer.appendChild(star);
+        }
+    }
+
+    // Sayfa yüklendiğinde
+    window.addEventListener('load', () => {
+        renderPage("home");
+        rastgeleYildizOlustur();
+    });
+</script>
+</body>
+</html>
